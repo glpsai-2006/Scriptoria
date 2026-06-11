@@ -2,7 +2,7 @@
 
 const API_BASE_URL = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
     ? (window.location.port === "5001" ? window.location.origin : "http://localhost:5001")
-    : (window.location.protocol === "file:" ? "http://localhost:5001" : window.location.origin);
+    : (window.location.protocol === "file:" ? "http://localhost:5001" : "https://scriptoria-ivsj.onrender.com");
 
 class CineForgeAPI {
     constructor() {
@@ -17,10 +17,10 @@ class CineForgeAPI {
         const mockToken = localStorage.getItem("cineforge_mock_token");
         if (mockToken) return mockToken;
 
-        // Otherwise check real Firebase Auth
-        if (window.firebase && firebase.auth().currentUser) {
-            return localStorage.getItem("cineforge_fb_token") || "";
-        }
+        // Otherwise check real Firebase Auth token in local storage
+        const fbToken = localStorage.getItem("cineforge_fb_token");
+        if (fbToken) return fbToken;
+
         return "";
     }
 
@@ -174,6 +174,10 @@ class CineForgeAPI {
             console.error(`Export Error on ${format}:`, error);
             throw error;
         }
+    }
+
+    async getGenerationStatus(projectId) {
+        return this._request(`/project/${projectId}/generation-status`, "GET");
     }
 }
 

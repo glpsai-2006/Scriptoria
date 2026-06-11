@@ -40,7 +40,7 @@ class GeminiService:
                 print(f"Error configuring Gemini API: {e}")
                 
         # Initialize Groq models list
-        self.groq_models = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+        self.groq_models = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"]
 
     def _generate_groq(self, prompt, max_tokens=1024, system_message=None):
         """Internal helper to call Groq API with fallback models and rate-limit cooldown."""
@@ -400,13 +400,14 @@ class GeminiService:
         for i, scene in enumerate(scenes_list):
             num = scene.get("scene_number", i + 1)
             loc = scene.get("location", "INT. SCENE - DAY")
-            chars = scene.get("characters", "Characters")
+            chars = scene.get("characters", [])
+            chars_str = ", ".join([c.get("name", str(c)) if isinstance(c, dict) else str(c) for c in chars]) if isinstance(chars, list) else str(chars)
             
             angle = angles[i % len(angles)]
             lighting = lightings[i % len(lightings)]
             mood = moods[i % len(moods)]
             
-            prompt = f"Cinematic storyboard frame, {loc.lower()}, featuring {chars.lower()}, {angle.lower()}, {lighting.lower()}, film concept art style, highly detailed composition."
+            prompt = f"Cinematic storyboard frame, {loc.lower()}, featuring {chars_str.lower()}, {angle.lower()}, {lighting.lower()}, film concept art style, highly detailed composition."
             
             storyboards.append({
                 "scene_number": num,
